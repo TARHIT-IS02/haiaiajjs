@@ -27,6 +27,7 @@ import com.tzerone.tzphotoedit.ui.tools.addUnifiedColorSection
 import com.tzerone.tzphotoedit.ui.tools.buildPopupShell
 import com.tzerone.tzphotoedit.ui.tools.dp
 import com.tzerone.tzphotoedit.ui.tools.isDark
+import com.tzerone.tzphotoedit.ui.tools.tealColor
 import com.tzerone.tzphotoedit.view.CanvasStageView
 import kotlin.math.roundToInt
 

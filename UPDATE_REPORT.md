@@ -1,3 +1,7 @@
+## Round 55 — Fixed `Unresolved reference 'tealColor'` Compile Error (`v10` Archive)
+- **Fix (`MirrorAndPaintTools.kt`)**: Added missing `import com.tzerone.tzphotoedit.ui.tools.tealColor` required by line 515 (`btnEye.setColorFilter(if (eyeOn) tealColor() else txtPri)`) reported by GitHub Actions `:app:compileDebugKotlin`.
+- **Verification**: Audited all `ui/tools/**` Kotlin files outside `package com.tzerone.tzphotoedit.ui.tools` for any other missing `ToolPanelShell` extension imports — **0** remaining missing imports. App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
 ## Round 54 — Default Material Textures Trimmed to Gold & Silver Only (`v9` Archive)
 - **Assets (`app/src/main/assets/materials/`)**: Kept only **`mat_gold.png`** (Gold) and **`mat_silver.png`** (Silver) as the 2 default ultra-HD 1024×1024 material textures. Removed the other 12 default material PNGs (`bronze`, `carbon`, `copper`, `emerald`, `holographic`, `iron`, `platinum`, `rose_gold`, `ruby`, `sapphire`, `steel`, `titanium`) so the user can add custom materials later and the app bundle stays much lighter.
 - **Material Engine (`MaterialEngine.kt`)**: Trimmed `builtInPresets` to only **Gold** (`mat_gold`) and **Silver** (`mat_silver`), and removed the unused `mat_rose_gold` entry from `primarySwatchColor`. `TextFormattingTools.kt` already uses `firstOrNull` / `first()` so it handles 2 presets cleanly alongside the **Add** button.
