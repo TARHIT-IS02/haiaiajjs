@@ -521,6 +521,7 @@ internal fun CanvasStageView.onTouchEventImpl(event: MotionEvent): Boolean {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     vectorLivePoints.clear()
+                    vectorEraseStrokeSnapshotPushed = false
                     val pt = PointF(px, py)
                     vectorLivePoints.add(pt)
                     vectorLastLiveEraseIndex = 0
@@ -555,6 +556,7 @@ internal fun CanvasStageView.onTouchEventImpl(event: MotionEvent): Boolean {
                         val full = ArrayList(vectorLivePoints)
                         vectorLivePoints.clear()
                         vectorLastLiveEraseIndex = 0
+                        vectorEraseStrokeSnapshotPushed = false
                         onVectorEraseStrokeFinished?.invoke(full)
                     }
                     invalidate()
@@ -562,6 +564,7 @@ internal fun CanvasStageView.onTouchEventImpl(event: MotionEvent): Boolean {
                 MotionEvent.ACTION_CANCEL -> {
                     vectorLivePoints.clear()
                     vectorLastLiveEraseIndex = 0
+                    vectorEraseStrokeSnapshotPushed = false
                     invalidate()
                 }
             }

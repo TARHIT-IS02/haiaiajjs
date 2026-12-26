@@ -59,12 +59,15 @@ object BrushEngine {
 
     private val customPresets = java.util.concurrent.CopyOnWriteArrayList<BrushPreset>()
 
+    private val customVectorPathCache = object : LruCache<String, android.graphics.Path>(64) {}
+
     fun setCustomPresets(list: List<BrushPreset>) {
         customPresets.clear()
         customPresets.addAll(list)
         tipCache.evictAll()
         tintCache.evictAll()
         rawCustomTipCache.evictAll()
+        customVectorPathCache.evictAll()
     }
 
     fun getCustomPresets(): List<BrushPreset> = customPresets.toList()
@@ -132,6 +135,46 @@ object BrushEngine {
         tipCache.evictAll()
         tintCache.evictAll()
         rawCustomTipCache.evictAll()
+        customVectorPathCache.evictAll()
+    }
+
+    /**
+     * Traces any imported/custom brush tip alpha mask into a cached unit-space vector Path
+     * centered at (0,0) with bounding box within [-0.5, +0.5], ready for scalable vector stamping
+     * and SVG export inside Vector Paint.
+     */
+    fun getCustomTipVectorPath(preset: BrushPreset): android.graphics.Path? {
+        if (!preset.isCustom) return null
+        val path = preset.customTipPath ?: return null
+        customVectorPathCache.get(path)?.let { if (!it.isEmpty) return it }
+        val raw = loadRawCustomTip(path) ?: return null
+        val grid = 24
+        val scaled = Bitmap.createScaledBitmap(raw, grid, grid, true)
+        val out = android.graphics.Path()
+        val cell = 1f / grid
+        val px = IntArray(grid * grid)
+        scaled.getPixels(px, 0, grid, 0, 0, grid, grid)
+        if (scaled !== raw && !scaled.isRecycled) scaled.recycle()
+        for (y in 0 until grid) {
+            var x = 0
+            val rowTop = -0.5f + y * cell
+            val rowBot = rowTop + cell + 0.002f
+            while (x < grid) {
+                val a = (px[y * grid + x] ushr 24)
+                if (a >= 96) {
+                    val startX = x
+                    while (x < grid && (px[y * grid + x] ushr 24) >= 96) x++
+                    val left = -0.5f + startX * cell
+                    val right = -0.5f + x * cell + 0.002f
+                    out.addRect(left, rowTop, right, rowBot, android.graphics.Path.Direction.CW)
+                } else {
+                    x++
+                }
+            }
+        }
+        if (out.isEmpty) return null
+        customVectorPathCache.put(path, out)
+        return out
     }
 
     private fun loadRawCustomTip(path: String): Bitmap? {

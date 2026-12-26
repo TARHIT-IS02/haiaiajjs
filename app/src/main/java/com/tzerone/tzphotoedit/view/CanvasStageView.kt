@@ -421,6 +421,9 @@ class CanvasStageView @JvmOverloads constructor(
     internal var vectorEraserSelectedOnly: Boolean = false
     internal var vectorLastLiveEraseIndex: Int = 0
     internal var vectorLastLiveEraseTimeMs: Long = 0L
+    internal var vectorEraseStrokeSnapshotPushed: Boolean = false
+    internal val vectorUndoStack: ArrayDeque<ProjectState> = ArrayDeque()
+    internal val vectorRedoStack: ArrayDeque<ProjectState> = ArrayDeque()
     // Reusable hot-path paints for mirror axis & vector paint live preview (zero per-frame allocations for 120 FPS)
     internal val mirrorAxisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -971,6 +974,35 @@ class CanvasStageView @JvmOverloads constructor(
     internal fun rebuildLiveDrawBitmap() = rebuildLiveDrawBitmapImpl()
     fun canUndoDrawStroke(): Boolean = pendingStrokes.isNotEmpty()
     fun canRedoDrawStroke(): Boolean = redoPendingStrokes.isNotEmpty()
+    fun canUndoVectorStroke(): Boolean = vectorUndoStack.isNotEmpty()
+    fun canRedoVectorStroke(): Boolean = vectorRedoStack.isNotEmpty()
+    fun pushVectorHistorySnapshot(snapshot: ProjectState) {
+        if (vectorUndoStack.size >= 40) vectorUndoStack.removeFirst()
+        vectorUndoStack.addLast(snapshot)
+        vectorRedoStack.clear()
+        onDrawStrokeCountChanged?.invoke()
+    }
+    fun popVectorUndo(current: ProjectState): ProjectState? {
+        val prev = vectorUndoStack.pollLast() ?: return null
+        if (vectorRedoStack.size >= 40) vectorRedoStack.removeFirst()
+        vectorRedoStack.addLast(current)
+        onDrawStrokeCountChanged?.invoke()
+        return prev
+    }
+    fun popVectorRedo(current: ProjectState): ProjectState? {
+        val next = vectorRedoStack.pollLast() ?: return null
+        if (vectorUndoStack.size >= 40) vectorUndoStack.removeFirst()
+        vectorUndoStack.addLast(current)
+        onDrawStrokeCountChanged?.invoke()
+        return next
+    }
+    fun clearVectorHistory() {
+        vectorEraseStrokeSnapshotPushed = false
+        if (vectorUndoStack.isEmpty() && vectorRedoStack.isEmpty()) return
+        vectorUndoStack.clear()
+        vectorRedoStack.clear()
+        onDrawStrokeCountChanged?.invoke()
+    }
     fun undoPendingStroke() = undoPendingStrokeImpl()
     fun redoPendingStroke() = redoPendingStrokeImpl()
     fun clearPendingDrawing() = clearPendingDrawingImpl()

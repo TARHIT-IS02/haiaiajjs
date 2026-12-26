@@ -1,3 +1,52 @@
+## Round 66 (v21) — Dedicated Shape Mirror Tool Icon
+- Created `app/src/main/res/drawable/ic_shape_mirror.xml` from `mirror_final_solid.svg` (24dp VectorDrawable, `#555555`, twin mirrored solid polygons + rounded vertical center axis).
+- Updated both `shape_mirror` entries in `BottomStripController.kt` to use `R.drawable.ic_shape_mirror` (keeping `ic_gcrop_mode_mirrored` intact for Gradient Crop).
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
+## Round 65 (v20) — Custom Icons: Artboard Crop, Rotate BG, Shine, Reflection, Rim Light & Gradient Crop
+- Replaced `ic_artboard_crop.xml` from `crop_artboard_v2.svg` (24dp VectorDrawable).
+- Replaced `ic_rotate_bg.xml` from `rotate_bg.svg` (24dp VectorDrawable with 90° group rotation).
+- Replaced `ic_shining.xml` from `shine.svg` (24dp VectorDrawable with open frame, light streaks & 4-point sparkle).
+- Replaced `ic_reflection.xml` from `reflection.svg` (24dp VectorDrawable with mirror line & 0.45 alpha reflection).
+- Replaced `ic_rim_light.xml` from `rim_light.svg` (24dp VectorDrawable with tint-safe alpha-layered sphere, crescent rim & 3 rays).
+- Replaced `ic_grad_crop.xml` from `gradient_crop_v9.svg` (24dp VectorDrawable with crop frame & 3 fading gradient bars).
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
+## Round 64 (v19) — Main Toolbar Undo/Redo for Vector Paint/Eraser + Imported Brush Vector Stamping
+- Added dedicated `vectorUndoStack` / `vectorRedoStack` (capped at 40 snapshots) and `pushVectorHistorySnapshot`, `popVectorUndo`, `popVectorRedo`, `canUndoVectorStroke`, `canRedoVectorStroke`, `clearVectorHistory` on `CanvasStageView.kt` (cleared on canvas reset in `StageViewportController.kt`).
+- Routed main toolbar `btnUndo` / `btnRedo` and `syncHistoryButtons()` in `MainActivityStageAndBars.kt` and `MainActivityProjectAndShare.kt` directly to Vector Paint & Vector Eraser (`shape_vector_paint` / `shape_vector_eraser`) without exiting the tool — identical UX to image `draw` / `draw_eraser`.
+- Hooked `MirrorAndPaintTools.kt` and `StageTouchRouter.kt` so each paint stroke pushes 1 snapshot and each continuous live erase drag groups into 1 smooth Undo/Redo step.
+- Added cached alpha-run vector contour tracing `BrushEngine.getCustomTipVectorPath(preset)` and wired it into `MirrorAndVectorPaintEngine.buildVectorStrokePath(...)` so ANY imported/custom brush (ABR, SVG, AI, brush pack, PNG tip) renders and commits as scalable vector geometry (with live preview & SVG export).
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
+## Round 63 (v18) — Custom Icons: 3D Rotate, Relative Position & Realistic Shadow
+- Replaced `ic_3d_rotate.xml` from `3d_rotate.svg` (24dp VectorDrawable, `#555555`, rounded stroke 1.8).
+- Replaced `ic_rel_position.xml` from `relative_position.svg` (24dp VectorDrawable, `#555555`, 4 inward arrows).
+- Replaced `ic_realistic_shadow.xml` from `realistic_shadow.svg` (24dp VectorDrawable, `#555555`, sphere + specular highlight + hatched ground shadow).
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
+## Round 62 (v17) — Custom Rounded Strikethrough Icon
+- Replaced `app/src/main/res/drawable/ic_text_strikethrough.xml` with the user-provided `S_icon_rounded.svg` converted to an Android VectorDrawable (`24dp × 24dp`, `viewport 24×24`, 3 filled `evenOdd` paths, compact `2,466` bytes, `#FFFFFF` tint-ready for `createBoxyGridIconCard`).
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
+## Round 61 — 2 Normal + 2 Grouped Premium Shape Templates & Clean Modern Top 2 Text Styles (`v16` Archive)
+- **Shape Templates (`ShapeTemplateCodec.kt`)**:
+  - Normal #1: **Noir Glass** (matte obsidian-charcoal card, `1px` frosted hairline border, diffused elevation shadow).
+  - Normal #2: **Editorial Pill** (minimal pearl-white pill badge, `1px` cool slate border, soft shadow).
+  - Grouped #3: **Studio Frame** (`groupShapes`: dark matte base + `1.5px` brushed gold inner hairline frame + corner gold crest accent).
+  - Grouped #4: **Aura Crest** (`groupShapes`: dark slate circular base + rotated `45°` slate diamond + centered platinum core circle).
+- **Top 2 Text Styles (`JsonPresetCodec.kt`)**:
+  - **Clean Studio White (`def_1`)**: bundled `Poppins-Bold.ttf`, crisp `#FFFFFF`, **no harsh outline**, soft diffused shadow.
+  - **Titanium Editorial (`def_2`)**: bundled `Clash_Regular.otf.ttf`, smooth 3-stop white-to-titanium sheen, **no harsh outline**, soft balanced shadow.
+  - User's bottom 2 styles (`app/src/main/assets/textstyles/tz_style_1.json`, `tz_style_2.json`) left untouched.
+- App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
+## Round 60 — Texture Tool Pick Image Preview Fix, Full-Width Symmetrical 3-Card Row & Faster Templates (`v15` Archive)
+- **Preview Card Fix (`TextFormattingTools.kt`)**: Fixed `"No Image"` bug by resolving `previewSourcePath` from `lastAppliedPath` or the selected layer's `textureUri` regardless of `activePresetId`, decoding safely via both local file path and `contentResolver.openInputStream(Uri)` with adaptive `inSampleSize` (target `192px`), and clearing icon `colorFilter` before displaying the cropped bitmap.
+- **Full-Width Symmetrical `Pick Image` Row (`TextFormattingTools.kt`)**: Changed `Add`, `Preview`, and `Remove` card wrappers from fixed `dp(86)` to equal weighted `LinearLayout.LayoutParams(0, dp(88), 1f)` with `MATCH_PARENT` inner cards—eliminating the blank gap on the right side.
+- **Faster `Templates` Loading (`TextFormattingTools.kt`)**: Optimized preset thumbnail decode target from `256` to `192` for instant, lag-free display in the `Templates` tab.
+- App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
 ## Round 59 — Fixed `ShapeLayer` Import & Escaped Quote Syntax Error (`v14` Archive)
 - **`VectorBooleanTools.kt`**: Added missing `import com.tzerone.tzphotoedit.model.ShapeLayer` (resolved line 157/158/162 errors from GitHub Actions `:app:compileDebugKotlin`).
 - **`TextFormattingTools.kt`**: Escaped inner double quotes in line 1075 confirmation dialog message (`"Are you sure you want to remove \"${preset.name}\" from your templates?"`), resolving the syntax error on lines 1075–1079.

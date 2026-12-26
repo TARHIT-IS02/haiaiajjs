@@ -120,35 +120,35 @@ object JsonPresetCodec {
 
     val referenceDefaultStyles: List<SavedTextStyle> by lazy {
         listOf(
-            // 1. Studio Platinum — modern editorial Poppins Bold with crisp silver-platinum sheen
+            // 1. Clean Studio White — refined Poppins Bold, zero harsh stroke, soft diffused shadow
             SavedTextStyle(
                 id = "def_1",
                 fontName = "fonts/Poppins/Poppins-Bold.ttf",
                 bold = true,
-                letterSpacing = 1f,
-                fillType = FillType.GRADIENT,
-                gradient = linearGrad(GradientDirection.LINEAR_V, "#FFFFFF", "#CBD5E1"),
-                stroke = StrokeConfig(enabled = true, color = Color.parseColor("#0F172A"), width = 1f, joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(120, 15, 23, 42), blur = 14f, offsetX = 0f, offsetY = 6f, opacity = 55)
+                letterSpacing = 0.5f,
+                fillType = FillType.COLOR,
+                color = Color.WHITE,
+                stroke = StrokeConfig(enabled = false),
+                shadow = ShadowConfig(enabled = true, color = Color.argb(95, 15, 23, 42), blur = 16f, offsetX = 0f, offsetY = 6f, opacity = 45)
             ),
-            // 2. Champagne Editorial — modern luxury Clash Regular with brushed champagne-gold gradient
+            // 2. Titanium Editorial — minimalist Clash Regular with soft silver-pearl vertical sheen
             SavedTextStyle(
                 id = "def_2",
                 fontName = "fonts/Basic/Clash_Regular.otf.ttf",
                 bold = false,
-                letterSpacing = 2f,
+                letterSpacing = 1.5f,
                 fillType = FillType.GRADIENT,
                 gradient = GradientFill(
-                    type = GradientDirection.LINEAR_DIAG,
-                    angle = 135f,
+                    type = GradientDirection.LINEAR_V,
+                    angle = 180f,
                     stops = listOf(
-                        GradientStop(0f, Color.parseColor("#FEF3C7")),
-                        GradientStop(0.5f, Color.parseColor("#D4AF37")),
-                        GradientStop(1f, Color.parseColor("#926815"))
+                        GradientStop(0f, Color.parseColor("#FFFFFF")),
+                        GradientStop(0.55f, Color.parseColor("#E2E8F0")),
+                        GradientStop(1f, Color.parseColor("#94A3B8"))
                     )
                 ),
-                stroke = StrokeConfig(enabled = true, color = Color.parseColor("#3B2606"), width = 1f, joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(130, 0, 0, 0), blur = 12f, offsetX = 0f, offsetY = 5f, opacity = 58)
+                stroke = StrokeConfig(enabled = false),
+                shadow = ShadowConfig(enabled = true, color = Color.argb(110, 0, 0, 0), blur = 14f, offsetX = 0f, offsetY = 5f, opacity = 48)
             )
         )
     }

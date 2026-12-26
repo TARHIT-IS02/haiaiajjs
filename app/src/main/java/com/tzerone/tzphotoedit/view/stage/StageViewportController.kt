@@ -227,6 +227,7 @@ internal fun CanvasStageView.resetViewportAndTransientStateImpl(fitToCanvas: Boo
     mirrorAxisX = 0f
     vectorLivePoints.clear()
     shaperStrokePoints.clear()
+    clearVectorHistory()
     onMirrorStrokeFinished = null
     onVectorPaintStrokeFinished = null
     onVectorEraseLiveStep = null

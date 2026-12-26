@@ -909,7 +909,7 @@ class BottomStripController(
                                 addStripAction(R.drawable.ic_shape_builder, entry.label, toolKey = "shape_builder") { optionExpandController.openTool("shape_builder", "Shape Builder") }
                             }
                             "shape_shaper" -> addStripAction(R.drawable.ic_shaper, entry.label, toolKey = "shape_shaper") { optionExpandController.openTool("shape_shaper", "Shaper") }
-                            "shape_mirror" -> addStripAction(R.drawable.ic_gcrop_mode_mirrored, entry.label, toolKey = "shape_mirror") { optionExpandController.openTool("shape_mirror", "Mirror Tool") }
+                            "shape_mirror" -> addStripAction(R.drawable.ic_shape_mirror, entry.label, toolKey = "shape_mirror") { optionExpandController.openTool("shape_mirror", "Mirror Tool") }
                             "shape_vector_paint" -> addStripAction(R.drawable.ic_draw, entry.label, toolKey = "shape_vector_paint") { optionExpandController.openTool("shape_vector_paint", "Paint") }
                             "shape_vector_eraser" -> addStripAction(R.drawable.ic_eraser, entry.label, toolKey = "shape_vector_eraser") { optionExpandController.openTool("shape_vector_eraser", "Eraser") }
                             "shape_color" -> addStripAction(R.drawable.ic_color_fill, entry.label, toolKey = "shape_color") { optionExpandController.openTool("shape_color", "Color") }
@@ -947,7 +947,7 @@ class BottomStripController(
                             "shape_styles" -> addStripAction(R.drawable.ic_styles, entry.label, toolKey = "shape_styles") { callbacks.toggleStylesPopup() }
                             "img_shapes" -> addStripAction(R.drawable.ic_shapes, entry.label) { callbacks.openShapeCreator() }
                             "shape_shaper" -> addStripAction(R.drawable.ic_shaper, entry.label, toolKey = "shape_shaper") { optionExpandController.openTool("shape_shaper", "Shaper") }
-                            "shape_mirror" -> addStripAction(R.drawable.ic_gcrop_mode_mirrored, entry.label, toolKey = "shape_mirror") { optionExpandController.openTool("shape_mirror", "Mirror Tool") }
+                            "shape_mirror" -> addStripAction(R.drawable.ic_shape_mirror, entry.label, toolKey = "shape_mirror") { optionExpandController.openTool("shape_mirror", "Mirror Tool") }
                             "shape_vector_paint" -> addStripAction(R.drawable.ic_draw, entry.label, toolKey = "shape_vector_paint") { optionExpandController.openTool("shape_vector_paint", "Paint") }
                             "shape_vector_eraser" -> addStripAction(R.drawable.ic_eraser, entry.label, toolKey = "shape_vector_eraser") { optionExpandController.openTool("shape_vector_eraser", "Eraser") }
                             "shape_image_trace" -> addStripAction(R.drawable.ic_image_trace, entry.label, toolKey = "shape_image_trace") { optionExpandController.openTool("shape_image_trace", "Image Trace") }

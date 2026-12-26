@@ -388,6 +388,22 @@ internal fun MainActivity.setupTopBarImpl() {
             syncHistoryButtons()
             return@setOnClickListener
         }
+        if (optionExpandController.activeToolId == "shape_vector_paint" || optionExpandController.activeToolId == "shape_vector_eraser") {
+            val prevVec = binding.canvasStage.popVectorUndo(project)
+            if (prevVec != null) {
+                project = prevVec
+                binding.canvasStage.project = prevVec
+                val validIds = prevVec.layers.mapTo(HashSet()) { it.id }
+                selectedLayerIds = selectedLayerIds.filterTo(LinkedHashSet()) { it in validIds }
+                if (selectedLayerId !in validIds) selectedLayerId = prevVec.layers.lastOrNull()?.id
+                binding.canvasStage.selectedLayerId = selectedLayerId
+                binding.canvasStage.selectedLayerIds = selectedLayerIds
+                binding.canvasStage.invalidate()
+                saveAutoSave()
+            }
+            syncHistoryButtons()
+            return@setOnClickListener
+        }
         optionExpandController.discardOrFinishForExternalAction(commitLiveEdits = true)
         val prev = history.undo(project)
         if (prev != null) {
@@ -426,6 +442,22 @@ internal fun MainActivity.setupTopBarImpl() {
         if (optionExpandController.activeToolId == "draw" || optionExpandController.activeToolId == "draw_eraser") {
             if (binding.canvasStage.canRedoDrawStroke()) {
                 binding.canvasStage.redoPendingStroke()
+            }
+            syncHistoryButtons()
+            return@setOnClickListener
+        }
+        if (optionExpandController.activeToolId == "shape_vector_paint" || optionExpandController.activeToolId == "shape_vector_eraser") {
+            val nextVec = binding.canvasStage.popVectorRedo(project)
+            if (nextVec != null) {
+                project = nextVec
+                binding.canvasStage.project = nextVec
+                val validIds = nextVec.layers.mapTo(HashSet()) { it.id }
+                selectedLayerIds = selectedLayerIds.filterTo(LinkedHashSet()) { it in validIds }
+                if (selectedLayerId !in validIds) selectedLayerId = nextVec.layers.lastOrNull()?.id
+                binding.canvasStage.selectedLayerId = selectedLayerId
+                binding.canvasStage.selectedLayerIds = selectedLayerIds
+                binding.canvasStage.invalidate()
+                saveAutoSave()
             }
             syncHistoryButtons()
             return@setOnClickListener

@@ -142,9 +142,10 @@ private fun ToolPanelHost.buildVectorDrawToolUi(
             val axisOrNull = if (canvasStage.mirrorEnabled) {
                 if (canvasStage.mirrorAxisInitialized) canvasStage.mirrorAxisX else ab.x + ab.width * 0.5f
             } else null
+            val preStrokeProject = getProject()
             val res = MirrorAndVectorPaintEngine.paintStrokeToProject(
                 context = context,
-                project = getProject(),
+                project = preStrokeProject,
                 points = pts,
                 brushWidth = brush.width,
                 color = brush.color,
@@ -163,6 +164,7 @@ private fun ToolPanelHost.buildVectorDrawToolUi(
                         canvasStage.mirrorGroupId = createdLayer.groupId
                     }
                 }
+                canvasStage.pushVectorHistorySnapshot(preStrokeProject)
                 updateProjectLive(res.first)
                 res.second?.let { id ->
                     onSelectLayerIds(setOf(id))
@@ -173,15 +175,20 @@ private fun ToolPanelHost.buildVectorDrawToolUi(
     } else {
         canvasStage.onVectorPaintStrokeFinished = null
         fun applyLiveErase(pts: List<android.graphics.PointF>) {
+            val preEraseProject = getProject()
             val targets = if (canvasStage.vectorEraserSelectedOnly && sel != null) setOf(sel.id) else null
             val updated = MirrorAndVectorPaintEngine.eraseShapesWithStroke(
                 context = context,
-                project = getProject(),
+                project = preEraseProject,
                 points = pts,
                 eraserWidth = brush.width,
                 targetLayerIds = targets
             )
             if (updated != null) {
+                if (!canvasStage.vectorEraseStrokeSnapshotPushed) {
+                    canvasStage.pushVectorHistorySnapshot(preEraseProject)
+                    canvasStage.vectorEraseStrokeSnapshotPushed = true
+                }
                 updateProjectLive(updated)
             }
         }
@@ -189,6 +196,7 @@ private fun ToolPanelHost.buildVectorDrawToolUi(
             applyLiveErase(seg)
         }
         canvasStage.onVectorEraseStrokeFinished = {
+            canvasStage.vectorEraseStrokeSnapshotPushed = false
             // Live segments were already applied during ACTION_MOVE and final ACTION_UP tail.
         }
     }
@@ -211,6 +219,7 @@ private fun ToolPanelHost.buildVectorDrawToolUi(
                 brush.flow = 100
                 canvasStage.vectorPaintAutoUnite = true
             }
+            canvasStage.clearVectorHistory()
             updateProjectLive(baseProject)
             canvasStage.hideBrushCenterPreview()
             refreshActiveTool()

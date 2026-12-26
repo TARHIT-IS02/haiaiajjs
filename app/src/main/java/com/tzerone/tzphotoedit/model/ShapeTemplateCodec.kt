@@ -240,59 +240,126 @@ object ShapeTemplateCodec {
 
     val referenceDefaultTemplates: List<SavedShapeTemplate> by lazy {
         listOf(
-            // 1. Obsidian Gold — luxury matte dark editorial card with brushed gold hairline border
+            // 1. Normal Shape — Noir Glass (sleek matte dark editorial card with subtle frosted hairline)
             SavedShapeTemplate(
-                id = "shp_def_obsidian_gold",
-                name = "Obsidian Gold",
+                id = "shp_def_noir_glass",
+                name = "Noir Glass",
                 shapeLabel = BoundedShapeLabel.RECT,
                 width = 300f,
                 height = 190f,
-                cornerRadius = 22,
-                cornerRadii = listOf(22f, 22f, 22f, 22f),
+                cornerRadius = 24,
+                cornerRadii = listOf(24f, 24f, 24f, 24f),
                 fillType = FillType.GRADIENT,
-                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#18181B", "#09090B"),
-                stroke = StrokeConfig(enabled = true, width = 1.5f, color = Color.parseColor("#D4AF37"), joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(120, 0, 0, 0), blur = 18f, offsetX = 0f, offsetY = 8f, opacity = 58)
+                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#27272A", "#09090B"),
+                stroke = StrokeConfig(enabled = true, width = 1f, color = Color.argb(56, 255, 255, 255), joinStyle = 2, capStyle = 0),
+                shadow = ShadowConfig(enabled = true, color = Color.argb(115, 0, 0, 0), blur = 22f, offsetX = 0f, offsetY = 10f, opacity = 52)
             ),
-            // 2. Frosted Slate — clean Swiss glassmorphic pearl card with subtle cool rim
+            // 2. Normal Shape — Editorial Pill (clean minimalist pearl pill badge)
             SavedShapeTemplate(
-                id = "shp_def_frosted_slate",
-                name = "Frosted Slate",
-                shapeLabel = BoundedShapeLabel.RECT,
-                width = 300f,
-                height = 190f,
-                cornerRadius = 28,
-                cornerRadii = listOf(28f, 28f, 28f, 28f),
-                fillType = FillType.GRADIENT,
-                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_V, "#F8FAFC", "#E2E8F0"),
-                stroke = StrokeConfig(enabled = true, width = 1f, color = Color.parseColor("#CBD5E1"), joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(75, 15, 23, 42), blur = 20f, offsetX = 0f, offsetY = 10f, opacity = 40)
-            ),
-            // 3. Titanium Pill — architectural brushed slate-graphite pill badge
-            SavedShapeTemplate(
-                id = "shp_def_titanium_pill",
-                name = "Titanium Pill",
+                id = "shp_def_editorial_pill",
+                name = "Editorial Pill",
                 shapeLabel = BoundedShapeLabel.RECT,
                 width = 320f,
-                height = 140f,
+                height = 122f,
                 cornerRadius = 50,
                 cornerRadii = listOf(50f, 50f, 50f, 50f),
                 fillType = FillType.GRADIENT,
-                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#334155", "#0F172A"),
-                stroke = StrokeConfig(enabled = true, width = 1f, color = Color.parseColor("#64748B"), joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(110, 15, 23, 42), blur = 16f, offsetX = 0f, offsetY = 6f, opacity = 52)
+                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_V, "#FFFFFF", "#EEF2F6"),
+                stroke = StrokeConfig(enabled = true, width = 1f, color = Color.parseColor("#CBD5E1"), joinStyle = 2, capStyle = 0),
+                shadow = ShadowConfig(enabled = true, color = Color.argb(72, 15, 23, 42), blur = 18f, offsetX = 0f, offsetY = 8f, opacity = 38)
             ),
-            // 4. Emerald Monolith — modern architectural hexagon crest with hairline mint-platinum edge
+            // 3. Grouped Shape — Studio Frame (layered dark card + brushed gold hairline inner frame + accent crest)
             SavedShapeTemplate(
-                id = "shp_def_emerald_monolith",
-                name = "Emerald Crest",
-                shapeLabel = BoundedShapeLabel.HEX,
+                id = "shp_def_studio_frame",
+                name = "Studio Frame",
+                shapeLabel = BoundedShapeLabel.RECT,
+                width = 300f,
+                height = 200f,
+                groupShapes = listOf(
+                    SavedShapeTemplate(
+                        id = "shp_def_sf_base",
+                        name = "Frame Base",
+                        shapeLabel = BoundedShapeLabel.RECT,
+                        width = 300f,
+                        height = 200f,
+                        cornerRadius = 22,
+                        cornerRadii = listOf(22f, 22f, 22f, 22f),
+                        fillType = FillType.GRADIENT,
+                        gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#18181B", "#0F172A"),
+                        stroke = StrokeConfig(enabled = true, width = 1f, color = Color.argb(48, 255, 255, 255), joinStyle = 2, capStyle = 0),
+                        shadow = ShadowConfig(enabled = true, color = Color.argb(120, 0, 0, 0), blur = 22f, offsetX = 0f, offsetY = 10f, opacity = 54)
+                    ),
+                    SavedShapeTemplate(
+                        id = "shp_def_sf_inner",
+                        name = "Gold Hairline",
+                        shapeLabel = BoundedShapeLabel.RECT,
+                        width = 274f,
+                        height = 174f,
+                        cornerRadius = 16,
+                        cornerRadii = listOf(16f, 16f, 16f, 16f),
+                        colorEnabled = false,
+                        fillType = FillType.COLOR,
+                        color = Color.TRANSPARENT,
+                        stroke = StrokeConfig(enabled = true, width = 1.5f, color = Color.parseColor("#D4AF37"), joinStyle = 2, capStyle = 0)
+                    ),
+                    SavedShapeTemplate(
+                        id = "shp_def_sf_dot",
+                        name = "Gold Crest",
+                        shapeLabel = BoundedShapeLabel.DIAMOND,
+                        width = 20f,
+                        height = 20f,
+                        relX = 112f,
+                        relY = -62f,
+                        rotation = 30f,
+                        fillType = FillType.GRADIENT,
+                        gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#FEF3C7", "#D4AF37"),
+                        stroke = StrokeConfig(enabled = false)
+                    )
+                )
+            ),
+            // 4. Grouped Shape — Aura Crest (architectural layered emblem: ring base + rotated slate diamond + platinum core)
+            SavedShapeTemplate(
+                id = "shp_def_aura_crest",
+                name = "Aura Crest",
+                shapeLabel = BoundedShapeLabel.OVAL,
                 width = 240f,
                 height = 240f,
-                fillType = FillType.GRADIENT,
-                gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_V, "#064E3B", "#022C22"),
-                stroke = StrokeConfig(enabled = true, width = 1.5f, color = Color.parseColor("#6EE7B7"), joinStyle = 2, capStyle = 0),
-                shadow = ShadowConfig(enabled = true, color = Color.argb(110, 2, 44, 34), blur = 16f, offsetX = 0f, offsetY = 8f, opacity = 50)
+                groupShapes = listOf(
+                    SavedShapeTemplate(
+                        id = "shp_def_ac_outer",
+                        name = "Crest Ring",
+                        shapeLabel = BoundedShapeLabel.OVAL,
+                        width = 240f,
+                        height = 240f,
+                        fillType = FillType.GRADIENT,
+                        gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_DIAG, "#0F172A", "#1E293B"),
+                        stroke = StrokeConfig(enabled = true, width = 1.5f, color = Color.parseColor("#94A3B8"), joinStyle = 2, capStyle = 0),
+                        shadow = ShadowConfig(enabled = true, color = Color.argb(115, 15, 23, 42), blur = 20f, offsetX = 0f, offsetY = 9f, opacity = 50)
+                    ),
+                    SavedShapeTemplate(
+                        id = "shp_def_ac_mid",
+                        name = "Crest Diamond",
+                        shapeLabel = BoundedShapeLabel.RECT,
+                        width = 148f,
+                        height = 148f,
+                        cornerRadius = 18,
+                        cornerRadii = listOf(18f, 18f, 18f, 18f),
+                        rotation = 45f,
+                        fillType = FillType.GRADIENT,
+                        gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_V, "#334155", "#1E293B"),
+                        stroke = StrokeConfig(enabled = true, width = 1f, color = Color.parseColor("#E2E8F0"), joinStyle = 2, capStyle = 0)
+                    ),
+                    SavedShapeTemplate(
+                        id = "shp_def_ac_core",
+                        name = "Platinum Core",
+                        shapeLabel = BoundedShapeLabel.OVAL,
+                        width = 58f,
+                        height = 58f,
+                        fillType = FillType.GRADIENT,
+                        gradient = JsonPresetCodec.linearGrad(GradientDirection.LINEAR_V, "#FFFFFF", "#CBD5E1"),
+                        stroke = StrokeConfig(enabled = false)
+                    )
+                )
             )
         )
     }

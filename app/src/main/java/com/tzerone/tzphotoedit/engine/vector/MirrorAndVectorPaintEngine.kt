@@ -230,6 +230,35 @@ object MirrorAndVectorPaintEngine {
             return BrushEngine.hash2(i * 13 + 7, i * 29 + 3, seed)
         }
 
+        // Imported / custom brushes (ABR, SVG, AI, brush pack, PNG tip)
+        val activePreset = BrushEngine.presetOf(presetId)
+        if (activePreset.isCustom && !activePreset.customTipPath.isNullOrBlank()) {
+            val unitTip = BrushEngine.getCustomTipVectorPath(activePreset)
+            if (unitTip != null && !unitTip.isEmpty) {
+                val out = Path()
+                val step = (w * activePreset.spacing.coerceIn(0.10f, 1.5f)).coerceAtLeast(3f)
+                val sampled = samplePathPoints(step)
+                val maxStamps = 140
+                val stride = ((sampled.size + maxStamps - 1) / maxStamps).coerceAtLeast(1)
+                val m = Matrix()
+                val stamp = Path()
+                var idx = 0
+                while (idx < sampled.size) {
+                    val pt = sampled[idx]
+                    val deg = if (activePreset.rot) (hashF(idx, 131) - 0.5f) * 360f else 0f
+                    m.reset()
+                    m.postScale(w, w)
+                    if (deg != 0f) m.postRotate(deg)
+                    m.postTranslate(pt.x, pt.y)
+                    stamp.set(unitTip)
+                    stamp.transform(m)
+                    out.addPath(stamp)
+                    idx += stride
+                }
+                if (!out.isEmpty) return out
+            }
+        }
+
         // Preset-specific scalable vector geometries
         when (pid) {
             "square" -> {

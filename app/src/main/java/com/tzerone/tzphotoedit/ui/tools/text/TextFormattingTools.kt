@@ -885,7 +885,7 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
         tabBtnRow.addView(btnTemplatesTab)
         controlsContainer.addView(tabBtnRow)
 
-        // --- SECTION 1: Pick Image (Add | Preview | Remove) ---
+        // --- SECTION 1: Pick Image (Full-width symmetrical 3-column row: Add | Preview | Remove) ---
         val pickRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -898,7 +898,7 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             }
         }
         val pickAddWrapper = FrameLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(88), 1f).apply { marginEnd = dp(4) }
         }
         val pickAddCard = createProBoxyCard(
             iconRes = R.drawable.ic_add,
@@ -907,18 +907,29 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             widthDp = 82,
             heightDp = 82
         ) { onPickTextureImage() }
-        pickAddCard.layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+        pickAddCard.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            dp(84),
+            Gravity.CENTER
+        )
         pickAddWrapper.addView(pickAddCard)
         pickRow.addView(pickAddWrapper)
 
         val previewWrapper = FrameLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(88), 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
         }
         val previewCard = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(5), dp(6), dp(5), dp(5))
-            layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+            setPadding(dp(6), dp(6), dp(6), dp(5))
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                dp(84),
+                Gravity.CENTER
+            )
         }
         val previewIv = ImageView(context).apply {
             layoutParams = LinearLayout.LayoutParams(dp(54), dp(54)).apply { bottomMargin = dp(4) }
@@ -929,25 +940,16 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                 setColor(if (d) Color.parseColor("#323236") else Color.parseColor("#E2E8F0"))
             }
         }
-        val hasCustomImg = !lastAppliedPath.isNullOrBlank() && activePresetId == null
-        if (hasCustomImg) {
-            val pathForThumb = lastAppliedPath!!
-            RenderCacheManager.ioExecutor.execute {
-                val bmp = runCatching {
-                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
-                    android.graphics.BitmapFactory.decodeFile(pathForThumb, opts)
-                }.getOrNull()
-                mainHandler.post {
-                    if (bmp != null && !bmp.isRecycled) previewIv.setImageBitmap(bmp)
-                }
-            }
-        } else {
-            previewIv.scaleType = ImageView.ScaleType.CENTER_INSIDE
-            previewIv.setImageResource(R.drawable.ic_texture)
-            previewIv.setColorFilter(ThemeManager.textSecondary(d))
-        }
+        // Always resolve preview from active texture path (supports file://, content://, custom templates, and layer textureUri)
+        val previewSourcePath = lastAppliedPath?.takeIf { it.isNotBlank() }
+            ?: when (sel) {
+                is TextLayer -> sel.textureUri
+                is ShapeLayer -> sel.textureUri
+                else -> null
+            }?.takeIf { it.isNotBlank() }
+        val hasPreviewImg = !previewSourcePath.isNullOrBlank()
         val previewLabel = TextView(context).apply {
-            text = if (hasCustomImg) "Preview" else "No Image"
+            text = if (hasPreviewImg) "Preview" else "No Image"
             textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
@@ -955,14 +957,65 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             includeFontPadding = false
             setTextColor(fg)
         }
+        fun setPreviewPlaceholder() {
+            previewIv.colorFilter = null
+            previewIv.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            previewIv.setImageResource(R.drawable.ic_texture)
+            previewIv.setColorFilter(ThemeManager.textSecondary(d))
+            previewLabel.text = "No Image"
+        }
+        if (hasPreviewImg) {
+            val pathForThumb = previewSourcePath!!
+            RenderCacheManager.ioExecutor.execute {
+                val bmp = runCatching {
+                    val cleanPath = pathForThumb.removePrefix("file://")
+                    val boundsOpts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    val localFile = java.io.File(cleanPath)
+                    if (localFile.exists() && localFile.isFile) {
+                        android.graphics.BitmapFactory.decodeFile(cleanPath, boundsOpts)
+                        var sample = 1
+                        while (boundsOpts.outWidth / (sample * 2) >= 192 && boundsOpts.outHeight / (sample * 2) >= 192) {
+                            sample *= 2
+                        }
+                        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                        android.graphics.BitmapFactory.decodeFile(cleanPath, opts)
+                    } else {
+                        val uri = android.net.Uri.parse(pathForThumb)
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            android.graphics.BitmapFactory.decodeStream(stream, null, boundsOpts)
+                        }
+                        var sample = 1
+                        while (boundsOpts.outWidth / (sample * 2) >= 192 && boundsOpts.outHeight / (sample * 2) >= 192) {
+                            sample *= 2
+                        }
+                        val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                        context.contentResolver.openInputStream(uri)?.use { stream ->
+                            android.graphics.BitmapFactory.decodeStream(stream, null, opts)
+                        }
+                    }
+                }.getOrNull()
+                mainHandler.post {
+                    if (bmp != null && !bmp.isRecycled) {
+                        previewIv.colorFilter = null
+                        previewIv.scaleType = ImageView.ScaleType.CENTER_CROP
+                        previewIv.setImageBitmap(bmp)
+                        previewLabel.text = "Preview"
+                    } else {
+                        setPreviewPlaceholder()
+                    }
+                }
+            }
+        } else {
+            setPreviewPlaceholder()
+        }
         previewCard.addView(previewIv)
         previewCard.addView(previewLabel)
-        styleSwatchCard(previewCard, active = texEnabled && hasCustomImg)
+        styleSwatchCard(previewCard, active = texEnabled && hasPreviewImg)
         previewWrapper.addView(previewCard)
         pickRow.addView(previewWrapper)
 
         val removeWrapper = FrameLayout(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+            layoutParams = LinearLayout.LayoutParams(0, dp(88), 1f).apply { marginStart = dp(4) }
         }
         val removeCard = createProBoxyCard(
             iconRes = R.drawable.ic_delete,
@@ -975,7 +1028,11 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             updateSelection()
             refreshActiveTool()
         }
-        removeCard.layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+        removeCard.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            dp(84),
+            Gravity.CENTER
+        )
         removeWrapper.addView(removeCard)
         pickRow.addView(removeWrapper)
         pickImageSection.addView(pickRow)
@@ -1021,12 +1078,12 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                     setColor(MaterialEngine.primarySwatchColor(preset))
                 }
             }
-            val thumb = runCatching { MaterialEngine.loadPresetThumbnail(context, preset, 256) }.getOrNull()
+            val thumb = runCatching { MaterialEngine.loadPresetThumbnail(context, preset, 192) }.getOrNull()
             if (thumb != null && !thumb.isRecycled) {
                 swatch.setImageBitmap(thumb)
             } else {
                 RenderCacheManager.ioExecutor.execute {
-                    val loaded = runCatching { MaterialEngine.loadPresetThumbnail(context, preset, 256) }.getOrNull()
+                    val loaded = runCatching { MaterialEngine.loadPresetThumbnail(context, preset, 192) }.getOrNull()
                     mainHandler.post {
                         if (loaded != null && !loaded.isRecycled) swatch.setImageBitmap(loaded)
                     }
