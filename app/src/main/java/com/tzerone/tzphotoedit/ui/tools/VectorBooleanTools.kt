@@ -14,6 +14,7 @@ import com.tzerone.tzphotoedit.R
 import com.tzerone.tzphotoedit.engine.ShapeBuilderCutMode
 import com.tzerone.tzphotoedit.engine.ShapeBuilderMode
 import com.tzerone.tzphotoedit.engine.RecognizedShaperKind
+import com.tzerone.tzphotoedit.engine.MirrorAndVectorPaintEngine
 import com.tzerone.tzphotoedit.engine.ShaperEngine
 import com.tzerone.tzphotoedit.engine.VectorBooleanEngine
 import com.tzerone.tzphotoedit.engine.VectorBooleanOp
@@ -148,7 +149,30 @@ internal fun ToolPanelHost.populateVectorBooleanAndArtboardTool(
                     defaultFillColor = canvasStage.shaperActiveFillColor
                 )
                 if (res != null) {
-                    updateProjectLive(res.project)
+                    var nextProj = res.project
+                    if (canvasStage.mirrorEnabled && res.selectedLayerIds.isNotEmpty()) {
+                        val ab = nextProj.activeArtboard()
+                        val axisX = if (canvasStage.mirrorAxisInitialized) canvasStage.mirrorAxisX else ab.x + ab.width * 0.5f
+                        for (createdId in res.selectedLayerIds) {
+                            val createdShape = nextProj.layers.firstOrNull { it.id == createdId } as? ShapeLayer
+                            if (createdShape != null && !createdShape.name.contains("(Mirror")) {
+                                val mirrored = MirrorAndVectorPaintEngine.mirrorShapeAcrossAxis(
+                                    context = context,
+                                    project = nextProj,
+                                    shape = createdShape,
+                                    axisX = axisX,
+                                    mergeCenter = canvasStage.mirrorAutoMerge,
+                                    preferredGroupId = canvasStage.mirrorGroupId
+                                )
+                                if (mirrored != null) {
+                                    nextProj = mirrored.first
+                                    canvasStage.mirrorGroupId = nextProj.layers.firstOrNull { it.id == mirrored.second }?.groupId
+                                        ?: canvasStage.mirrorGroupId
+                                }
+                            }
+                        }
+                    }
+                    updateProjectLive(nextProj)
                     if (res.selectedLayerIds.isNotEmpty()) {
                         onSelectLayerIds(res.selectedLayerIds)
                         onRestoreSelection(res.selectedLayerIds.first())

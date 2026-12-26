@@ -1,3 +1,24 @@
+## Round 58 — Modern Studio Shape Style Templates (4) & Top 2 Text Style Templates (`v13` Archive)
+- **4 Modern Shape Style Templates (`ShapeTemplateCodec.kt`)**: Replaced the 4 dated defaults (`Gold Badge`, `Neon Pill`, `Sunset Star`, `3D Hexagon`) with 4 refined studio-grade presets: **Obsidian Gold** (matte dark card + `1.5px` brushed gold hairline), **Frosted Slate** (cool alabaster-pearl glass card + `1px` silver rim), **Titanium Pill** (graphite-titanium pill + `1px` steel highlight edge), and **Emerald Crest** (deep emerald-slate hexagon + `1.5px` platinum-mint edge).
+- **Top 2 Modern Text Style Templates (`JsonPresetCodec.kt`)**: Redesigned `def_1` (**Studio Platinum**, bundled `Poppins-Bold.ttf`, silver-platinum gradient, `1px` slate edge, soft shadow) and `def_2` (**Champagne Editorial**, bundled `Clash_Regular.otf.ttf`, 3-stop brushed champagne-gold gradient, `1px` bronze edge, soft shadow). Left `app/src/main/assets/textstyles/tz_style_1.json` and `tz_style_2.json` completely untouched.
+- App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
+## Round 57 — Reset Mirror Mode on Reset Canvas & Fixed `binding.canvasStage` References (`v12` Archive)
+- **Reset Canvas Mirror Fix (`StageViewportController.kt`)**: Inside `resetViewportAndTransientStateImpl()` (called by **Reset Canvas** and project reloads), Mirror mode is now automatically turned **OFF** (`mirrorEnabled = false`, `mirrorGroupId = null`, `mirrorAxisInitialized = false`, `mirrorDraggingAxis = false`, `mirrorAxisX = 0f`), and pending live vector/shaper points and callbacks are cleared.
+- **Compile Safety Fix (`MainActivityProjectAndShare.kt`)**: Changed bare `canvasStage.` references added in Round 56 to `binding.canvasStage.` (matching `MainActivity` view binding). Verified `0` bare `canvasStage.` references remain across all `ui/main/*.kt` files.
+- App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
+## Round 56 — Exact Color-Tool Toggle Style, All-Shapes Mirror, Vector Brush Engine & Texture Pick Image/Templates Tabs (`v11` Archive)
+- **Mirror Tool (`MirrorAndPaintTools.kt`)**: Removed the extra `"Mirror Mode"` card/box, title, subtitle, and custom `#2563EB` accent color. Replaced with the **exact same centered `addEnabledSection` (`Enabled : ` / `Disabled : ` + themed `SwitchMaterial`)** used in the Color tool, with only the **`Axis X`** slider directly underneath (clean, symmetrical, no scrolling needed).
+- **Global All-Shapes Mirroring (`VectorBooleanTools.kt`, `MainActivityProjectAndShare.kt`)**: When Mirror is ON, newly created shapes across **Shaper**, **Shapes**, and **`addLayerImpl`** automatically mirror across the vertical axis and group into `"Mirror Group"` (leaving `TextLayer` and `ImageLayer` untouched).
+- **Preset-Aware Vector Brush Engine (`MirrorAndVectorPaintEngine.kt`, `StageCanvasDrawPass.kt`)**: Updated `buildVectorStrokePath` (for both live preview and committed `ShapeLayer` vectors) to render distinct scalable vector geometries for every brush preset (`hard`, `soft`, `air`, `square`, `diamond`, `star`, `blade`/Calligraphy, `chalk`, `charcoal`, `grain`, `canvas`, `dots`/Halftone, `splatter`, `hatch`, `bristle`). Kept the Paint/Eraser switch inside Vector Paint.
+- **Texture Tool (`TextFormattingTools.kt`)**:
+  - Replaced top row with two 50/50 section tab buttons: **`Pick Image`** | **`Templates`**.
+  - **`Pick Image` section**: Shows `Add` card, current `Preview` card, and `Remove` card in a symmetrical row.
+  - **`Templates` section**: Shows `Add` card (saves custom template permanently via `MaterialEngine.saveCustomMaterialFromFile`), **Gold**, **Silver**, and saved custom templates.
+  - **`Shine / Gloss` toggle**: Replaced custom `SwitchCompat` with the **exact same centered `SwitchMaterial` + `ThemeManager.applySwitchTheme`** design and theme color as the Color tool.
+- **Verification**: All 6 modified Kotlin files pass bracket/string balance checks and all tool subpackages have `0` missing `ToolPanelShell` imports. App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
 ## Round 55 — Fixed `Unresolved reference 'tealColor'` Compile Error (`v10` Archive)
 - **Fix (`MirrorAndPaintTools.kt`)**: Added missing `import com.tzerone.tzphotoedit.ui.tools.tealColor` required by line 515 (`btnEye.setColorFilter(if (eyeOn) tealColor() else txtPri)`) reported by GitHub Actions `:app:compileDebugKotlin`.
 - **Verification**: Audited all `ui/tools/**` Kotlin files outside `package com.tzerone.tzphotoedit.ui.tools` for any other missing `ToolPanelShell` extension imports — **0** remaining missing imports. App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.

@@ -818,8 +818,9 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             }
         }
 
-        // Full-width symmetrical action buttons: Pick Image & Remove Texture
-        val actionBtnRow = LinearLayout(context).apply {
+        // Two-section mode switch: Pick Image | Templates (both switch the view below)
+        var showTemplatesTab = activePresetId != null
+        val tabBtnRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -830,48 +831,164 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                 bottomMargin = dp(8)
             }
         }
-        val btnPickImg = TextView(context).apply {
+        val pickImageSection = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val templatesSection = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val btnPickTab = TextView(context).apply {
             text = "Pick Image"
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
-            background = cardPillDrawable(true)
-            setTextColor(Color.WHITE)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(6) }
-            setOnClickListener { onPickTextureImage() }
         }
-        val btnRemoveTex = TextView(context).apply {
-            text = "Remove Texture"
+        val btnTemplatesTab = TextView(context).apply {
+            text = "Templates"
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             isClickable = true
             isFocusable = true
-            background = cardPillDrawable(false)
-            setTextColor(fg)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginStart = dp(6) }
-            setOnClickListener {
-                removeTextures()
-                updateSelection()
-                refreshActiveTool()
+        }
+        fun syncTexTabs() {
+            btnPickTab.background = cardPillDrawable(!showTemplatesTab)
+            btnPickTab.setTextColor(if (!showTemplatesTab) Color.WHITE else fg)
+            btnTemplatesTab.background = cardPillDrawable(showTemplatesTab)
+            btnTemplatesTab.setTextColor(if (showTemplatesTab) Color.WHITE else fg)
+            pickImageSection.visibility = if (showTemplatesTab) android.view.View.GONE else android.view.View.VISIBLE
+            templatesSection.visibility = if (showTemplatesTab) android.view.View.VISIBLE else android.view.View.GONE
+        }
+        btnPickTab.setOnClickListener {
+            showTemplatesTab = false
+            syncTexTabs()
+        }
+        btnTemplatesTab.setOnClickListener {
+            showTemplatesTab = true
+            syncTexTabs()
+        }
+        tabBtnRow.addView(btnPickTab)
+        tabBtnRow.addView(btnTemplatesTab)
+        controlsContainer.addView(tabBtnRow)
+
+        // --- SECTION 1: Pick Image (Add | Preview | Remove) ---
+        val pickRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(8)
             }
         }
-        actionBtnRow.addView(btnPickImg)
-        actionBtnRow.addView(btnRemoveTex)
-        controlsContainer.addView(actionBtnRow)
+        val pickAddWrapper = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+        }
+        val pickAddCard = createProBoxyCard(
+            iconRes = R.drawable.ic_add,
+            label = "Add",
+            active = false,
+            widthDp = 82,
+            heightDp = 82
+        ) { onPickTextureImage() }
+        pickAddCard.layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+        pickAddWrapper.addView(pickAddCard)
+        pickRow.addView(pickAddWrapper)
 
-        // Merged realistic Material & custom texture swatch strip
+        val previewWrapper = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+        }
+        val previewCard = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(5), dp(6), dp(5), dp(5))
+            layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+        }
+        val previewIv = ImageView(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(54), dp(54)).apply { bottomMargin = dp(4) }
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            background = GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                setColor(if (d) Color.parseColor("#323236") else Color.parseColor("#E2E8F0"))
+            }
+        }
+        val hasCustomImg = !lastAppliedPath.isNullOrBlank() && activePresetId == null
+        if (hasCustomImg) {
+            val pathForThumb = lastAppliedPath!!
+            RenderCacheManager.ioExecutor.execute {
+                val bmp = runCatching {
+                    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+                    android.graphics.BitmapFactory.decodeFile(pathForThumb, opts)
+                }.getOrNull()
+                mainHandler.post {
+                    if (bmp != null && !bmp.isRecycled) previewIv.setImageBitmap(bmp)
+                }
+            }
+        } else {
+            previewIv.scaleType = ImageView.ScaleType.CENTER_INSIDE
+            previewIv.setImageResource(R.drawable.ic_texture)
+            previewIv.setColorFilter(ThemeManager.textSecondary(d))
+        }
+        val previewLabel = TextView(context).apply {
+            text = if (hasCustomImg) "Preview" else "No Image"
+            textSize = 10f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            isSingleLine = true
+            includeFontPadding = false
+            setTextColor(fg)
+        }
+        previewCard.addView(previewIv)
+        previewCard.addView(previewLabel)
+        styleSwatchCard(previewCard, active = texEnabled && hasCustomImg)
+        previewWrapper.addView(previewCard)
+        pickRow.addView(previewWrapper)
+
+        val removeWrapper = FrameLayout(context).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply { setMargins(dp(3), dp(2), dp(3), dp(2)) }
+        }
+        val removeCard = createProBoxyCard(
+            iconRes = R.drawable.ic_delete,
+            label = "Remove",
+            active = false,
+            widthDp = 82,
+            heightDp = 82
+        ) {
+            removeTextures()
+            updateSelection()
+            refreshActiveTool()
+        }
+        removeCard.layoutParams = FrameLayout.LayoutParams(dp(82), dp(82), Gravity.CENTER)
+        removeWrapper.addView(removeCard)
+        pickRow.addView(removeWrapper)
+        pickImageSection.addView(pickRow)
+        controlsContainer.addView(pickImageSection)
+
+        // --- SECTION 2: Templates (Add permanent template | Gold | Silver | Saved Customs) ---
         val cardScroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = dp(6)
+                topMargin = dp(4)
                 bottomMargin = dp(8)
             }
         }
@@ -954,8 +1071,8 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                     setOnClickListener {
                         Dialogs.showConfirmDialog(
                             context = context,
-                            title = "Remove Texture",
-                            message = "Are you sure you want to remove \"${preset.name}\" from your custom textures?",
+                            title = "Remove Template",
+                            message = "Are you sure you want to remove "${preset.name}" from your templates?",
                             confirmLabel = "Delete",
                             cancelLabel = "Cancel",
                             destructive = true
@@ -973,7 +1090,7 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             return wrapper to card
         }
 
-        // Symmetrical "+" Add custom 1:1 cropped texture/material card
+        // Symmetrical "+" Add custom template card (saved permanently in Templates)
         val addWrapper = FrameLayout(context).apply {
             layoutParams = LinearLayout.LayoutParams(dp(86), dp(86)).apply {
                 setMargins(dp(3), dp(2), dp(3), dp(2))
@@ -998,7 +1115,7 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                             applyTextureLive(saved.customFilePath, null, enabled = true)
                             refreshActiveTool()
                         } else {
-                            Toast.makeText(context, "Could not add custom texture", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Could not save template", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -1008,18 +1125,20 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
         addWrapper.addView(addCard)
         cardRow.addView(addWrapper)
 
-        for (preset in MaterialEngine.loadCustomPresets(context)) {
-            val (wrapper, card) = buildCardItem(preset)
-            cardViews[preset.id] = card
-            cardRow.addView(wrapper)
-        }
         for (preset in MaterialEngine.builtInPresets) {
             val (wrapper, card) = buildCardItem(preset)
             cardViews[preset.id] = card
             cardRow.addView(wrapper)
         }
+        for (preset in MaterialEngine.loadCustomPresets(context)) {
+            val (wrapper, card) = buildCardItem(preset)
+            cardViews[preset.id] = card
+            cardRow.addView(wrapper)
+        }
         cardScroll.addView(cardRow)
-        controlsContainer.addView(cardScroll)
+        templatesSection.addView(cardScroll)
+        controlsContainer.addView(templatesSection)
+        syncTexTabs()
 
         // Scale slider (100% = full 1:1 fit; < 100% = repeat tiles; > 100% = zoom in)
         addTzPhotoEditSlider(
@@ -1066,44 +1185,58 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
             }
         }
 
-        // Shine / Gloss ON/OFF toggle (OFF by default) controlling the slider below
+        // Shine / Gloss centered Enabled/Disabled toggle (exact same design & theme color as Color tool)
         val shineToggleRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isSoundEffectsEnabled = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+                dp(36)
             ).apply {
                 topMargin = dp(6)
                 bottomMargin = dp(2)
             }
+            setPadding(dp(2), 0, dp(2), 0)
         }
         val shineLabelTv = TextView(context).apply {
-            text = "Shine / Gloss"
-            textSize = 12f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(fg)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            text = if (shineEnabled) "Shine / Gloss · Enabled : " else "Shine / Gloss · Disabled : "
+            textSize = 13f
+            typeface = if (shineEnabled) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            setTextColor(if (shineEnabled) ThemeManager.textPrimary(d) else ThemeManager.textSecondary(d))
         }
         val shineSliderBox = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            alpha = if (shineEnabled) 1f else 0.4f
+            alpha = if (shineEnabled) 1f else 0.58f
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         }
-        val shineSwitch = SwitchCompat(context).apply {
+        val shineSwitch = SwitchMaterial(context).apply {
             isChecked = shineEnabled
-            contentDescription = "Toggle Shine / Gloss"
+            minWidth = 0
+            minimumWidth = 0
+            minHeight = 0
+            minimumHeight = 0
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(28)
+            )
+            ThemeManager.applySwitchTheme(this, d)
             setOnCheckedChangeListener { _, isChecked ->
                 shineEnabled = isChecked
-                shineSliderBox.alpha = if (isChecked) 1f else 0.4f
+                shineLabelTv.text = if (isChecked) "Shine / Gloss · Enabled : " else "Shine / Gloss · Disabled : "
+                shineLabelTv.typeface = if (isChecked) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                shineLabelTv.setTextColor(if (isChecked) ThemeManager.textPrimary(d) else ThemeManager.textSecondary(d))
+                shineSliderBox.alpha = if (isChecked) 1f else 0.58f
                 if (texEnabled && (!lastAppliedPath.isNullOrBlank() || activePresetId != null)) {
                     applyTextureLive(lastAppliedPath, null, enabled = true)
                 }
             }
         }
+        shineToggleRow.setOnClickListener { shineSwitch.isChecked = !shineSwitch.isChecked }
         shineToggleRow.addView(shineLabelTv)
         shineToggleRow.addView(shineSwitch)
         controlsContainer.addView(shineToggleRow)

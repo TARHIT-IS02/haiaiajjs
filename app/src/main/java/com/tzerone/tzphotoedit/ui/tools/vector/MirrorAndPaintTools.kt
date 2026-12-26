@@ -22,6 +22,7 @@ import com.tzerone.tzphotoedit.ui.ColorAndGradientDialogs
 import com.tzerone.tzphotoedit.ui.ThemeManager
 import com.tzerone.tzphotoedit.ui.tools.SliderControl
 import com.tzerone.tzphotoedit.ui.tools.ToolPanelHost
+import com.tzerone.tzphotoedit.ui.tools.addEnabledSection
 import com.tzerone.tzphotoedit.ui.tools.addTzPhotoEditSlider
 import com.tzerone.tzphotoedit.ui.tools.addUnifiedColorSection
 import com.tzerone.tzphotoedit.ui.tools.buildPopupShell
@@ -42,12 +43,6 @@ internal fun ToolPanelHost.populateMirrorTool(
     sel: CanvasLayer?,
     proj: ProjectState
 ) {
-    val d = isDark()
-    val cardBgCol = ThemeManager.cardBg(d)
-    val borderCol = ThemeManager.borderColor(d)
-    val fg = ThemeManager.textPrimary(d)
-    val txtSec = ThemeManager.textSecondary(d)
-    val accentBlue = Color.parseColor("#2563EB")
     val ab = proj.activeArtboard()
     val baseMirrorEnabled = canvasStage.mirrorEnabled
     val baseAxisX = canvasStage.mirrorAxisX
@@ -73,86 +68,19 @@ internal fun ToolPanelHost.populateMirrorTool(
             refreshActiveTool()
         }
     ) { left ->
-        val statusCard = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply {
-                setColor(cardBgCol)
-                cornerRadius = dp(12).toFloat()
-                setStroke(dp(1), if (canvasStage.mirrorEnabled) accentBlue else borderCol)
-            }
-            setPadding(dp(14), dp(12), dp(12), dp(12))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(10) }
-        }
-
-        val statusDot = View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }
-        }
-
-        val textCol = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = dp(10)
-            }
-        }
-        val tvTitle = TextView(context).apply {
-            text = "Mirror Mode"
-            textSize = 13.5f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(fg)
-        }
-        val tvSubtitle = TextView(context).apply {
-            textSize = 11f
-            setTextColor(txtSec)
-            setPadding(0, dp(2), 0, 0)
-        }
-        textCol.addView(tvTitle)
-        textCol.addView(tvSubtitle)
-
-        val toggleSwitch = SwitchCompat(context).apply {
-            isChecked = canvasStage.mirrorEnabled
-            contentDescription = "Toggle Mirror Mode"
-        }
-
-        fun updateMirrorCard(enabled: Boolean) {
-            (statusCard.background as? GradientDrawable)?.setStroke(
-                dp(1),
-                if (enabled) accentBlue else borderCol
-            )
-            statusDot.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(if (enabled) accentBlue else txtSec)
-            }
-            tvSubtitle.text = if (enabled) {
-                "Mirror is ON · Shapes auto-group across axis"
-            } else {
-                "Mirror is OFF · Enable to mirror across center line"
-            }
-        }
-
-        updateMirrorCard(canvasStage.mirrorEnabled)
-
-        toggleSwitch.setOnCheckedChangeListener { _, isChecked ->
-            canvasStage.mirrorEnabled = isChecked
-            updateMirrorCard(isChecked)
+        // Exact same centered Enabled/Disabled toggle as Color tool — no extra card, title, or custom color
+        val mirrorControls = addEnabledSection(
+            parent = left,
+            initialEnabled = canvasStage.mirrorEnabled
+        ) { enabled ->
+            canvasStage.mirrorEnabled = enabled
             canvasStage.invalidate()
         }
-        statusCard.setOnClickListener {
-            toggleSwitch.isChecked = !toggleSwitch.isChecked
-        }
-
-        statusCard.addView(statusDot)
-        statusCard.addView(textCol)
-        statusCard.addView(toggleSwitch)
-        left.addView(statusCard)
 
         val abMin = ab.x.toInt()
         val abMax = (ab.x + ab.width.coerceAtLeast(10)).toInt()
         addTzPhotoEditSlider(
-            parent = left,
+            parent = mirrorControls,
             label = "Axis X",
             min = 0,
             max = 100,

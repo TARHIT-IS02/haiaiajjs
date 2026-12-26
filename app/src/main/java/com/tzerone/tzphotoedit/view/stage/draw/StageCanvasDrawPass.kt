@@ -378,7 +378,8 @@ internal fun CanvasStageView.onDrawImpl(canvas: Canvas) {
     } else if (toolMode == StageToolMode.VECTOR_PAINT && vectorLivePoints.size >= 1) {
         val strokePath = com.tzerone.tzphotoedit.engine.MirrorAndVectorPaintEngine.buildVectorStrokePath(
             vectorLivePoints,
-            vectorPaintBrushConfig.width
+            vectorPaintBrushConfig.width,
+            vectorPaintBrushConfig.presetId
         )
         val exactAlpha = ((vectorPaintBrushConfig.opacity.coerceIn(1, 100) / 100f) *
             android.graphics.Color.alpha(vectorPaintBrushConfig.color)).toInt().coerceIn(0, 255)

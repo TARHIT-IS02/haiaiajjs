@@ -219,6 +219,19 @@ internal fun CanvasStageView.resetViewportAndTransientStateImpl(fitToCanvas: Boo
     artboardDragFrozen = false
     activeArtboardDragId = null
     activeArtboardCorner = null
+    // Reset Mirror mode and live vector stroke state on canvas/project reset
+    mirrorEnabled = false
+    mirrorGroupId = null
+    mirrorAxisInitialized = false
+    mirrorDraggingAxis = false
+    mirrorAxisX = 0f
+    vectorLivePoints.clear()
+    shaperStrokePoints.clear()
+    onMirrorStrokeFinished = null
+    onVectorPaintStrokeFinished = null
+    onVectorEraseLiveStep = null
+    onVectorEraseStrokeFinished = null
+    onShaperStrokeFinished = null
     clearDragBoundsCache()
     eyedropperBitmapDirty = true
     zoomModeEnabled = false

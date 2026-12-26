@@ -144,7 +144,24 @@ internal fun MainActivity.openShapeCreatorImpl() {
     if (isLayersDrawerInitialized) {
         layersDrawerController.setExternalSelection(emptySet(), refreshList = false)
     }
-    applyProjectLive(project.copy(layers = project.layers + shapeLayer))
+    var nextOpenProj = project.copy(layers = project.layers + shapeLayer)
+    if (binding.canvasStage.mirrorEnabled) {
+        val axisX = if (binding.canvasStage.mirrorAxisInitialized) binding.canvasStage.mirrorAxisX else ab.x + ab.width * 0.5f
+        val mirrored = com.tzerone.tzphotoedit.engine.MirrorAndVectorPaintEngine.mirrorShapeAcrossAxis(
+            context = this,
+            project = nextOpenProj,
+            shape = shapeLayer,
+            axisX = axisX,
+            mergeCenter = false,
+            preferredGroupId = binding.canvasStage.mirrorGroupId
+        )
+        if (mirrored != null) {
+            nextOpenProj = mirrored.first
+            binding.canvasStage.mirrorGroupId = nextOpenProj.layers.firstOrNull { it.id == mirrored.second }?.groupId
+                ?: binding.canvasStage.mirrorGroupId
+        }
+    }
+    applyProjectLive(nextOpenProj)
     syncUi()
     optionExpandController.openTool(
         toolId = "pick_shape",
@@ -176,6 +193,23 @@ internal fun MainActivity.addLayerImpl(layer: CanvasLayer) {
     }
     history.push(project)
     project = project.copy(layers = project.layers + layer)
+    if (layer is ShapeLayer && !layer.name.contains("(Mirror") && binding.canvasStage.mirrorEnabled) {
+        val ab = project.activeArtboard()
+        val axisX = if (binding.canvasStage.mirrorAxisInitialized) binding.canvasStage.mirrorAxisX else ab.x + ab.width * 0.5f
+        val mirrored = com.tzerone.tzphotoedit.engine.MirrorAndVectorPaintEngine.mirrorShapeAcrossAxis(
+            context = this,
+            project = project,
+            shape = layer,
+            axisX = axisX,
+            mergeCenter = false,
+            preferredGroupId = binding.canvasStage.mirrorGroupId
+        )
+        if (mirrored != null) {
+            project = mirrored.first
+            binding.canvasStage.mirrorGroupId = project.layers.firstOrNull { it.id == mirrored.second }?.groupId
+                ?: binding.canvasStage.mirrorGroupId
+        }
+    }
     selectedLayerIds = emptySet()
     selectedLayerId = layer.id
     if (isLayersDrawerInitialized) {
