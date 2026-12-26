@@ -20,6 +20,7 @@ import com.tzerone.tzphotoedit.engine.VectorBooleanEngine
 import com.tzerone.tzphotoedit.engine.VectorBooleanOp
 import com.tzerone.tzphotoedit.model.CanvasLayer
 import com.tzerone.tzphotoedit.model.ProjectState
+import com.tzerone.tzphotoedit.model.ShapeLayer
 import com.tzerone.tzphotoedit.ui.Dialogs
 import com.tzerone.tzphotoedit.ui.ThemeManager
 import com.tzerone.tzphotoedit.view.CanvasStageView

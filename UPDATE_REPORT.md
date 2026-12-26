@@ -1,3 +1,8 @@
+## Round 59 — Fixed `ShapeLayer` Import & Escaped Quote Syntax Error (`v14` Archive)
+- **`VectorBooleanTools.kt`**: Added missing `import com.tzerone.tzphotoedit.model.ShapeLayer` (resolved line 157/158/162 errors from GitHub Actions `:app:compileDebugKotlin`).
+- **`TextFormattingTools.kt`**: Escaped inner double quotes in line 1075 confirmation dialog message (`"Are you sure you want to remove \"${preset.name}\" from your templates?"`), resolving the syntax error on lines 1075–1079.
+- **Verification**: Scanned all 10 recently modified Kotlin files for unescaped quote interpolations (`0` remaining) and bracket/string balance (`0` errors). App `versionCode` (`1`) and `versionName` (`1.0.0`) remain unchanged.
+
 ## Round 58 — Modern Studio Shape Style Templates (4) & Top 2 Text Style Templates (`v13` Archive)
 - **4 Modern Shape Style Templates (`ShapeTemplateCodec.kt`)**: Replaced the 4 dated defaults (`Gold Badge`, `Neon Pill`, `Sunset Star`, `3D Hexagon`) with 4 refined studio-grade presets: **Obsidian Gold** (matte dark card + `1.5px` brushed gold hairline), **Frosted Slate** (cool alabaster-pearl glass card + `1px` silver rim), **Titanium Pill** (graphite-titanium pill + `1px` steel highlight edge), and **Emerald Crest** (deep emerald-slate hexagon + `1.5px` platinum-mint edge).
 - **Top 2 Modern Text Style Templates (`JsonPresetCodec.kt`)**: Redesigned `def_1` (**Studio Platinum**, bundled `Poppins-Bold.ttf`, silver-platinum gradient, `1px` slate edge, soft shadow) and `def_2` (**Champagne Editorial**, bundled `Clash_Regular.otf.ttf`, 3-stop brushed champagne-gold gradient, `1px` bronze edge, soft shadow). Left `app/src/main/assets/textstyles/tz_style_1.json` and `tz_style_2.json` completely untouched.

@@ -1072,7 +1072,7 @@ internal fun ToolPanelHost.buildTextureToolUi(body: LinearLayout, sel: CanvasLay
                         Dialogs.showConfirmDialog(
                             context = context,
                             title = "Remove Template",
-                            message = "Are you sure you want to remove "${preset.name}" from your templates?",
+                            message = "Are you sure you want to remove \"${preset.name}\" from your templates?",
                             confirmLabel = "Delete",
                             cancelLabel = "Cancel",
                             destructive = true
