@@ -980,20 +980,20 @@ class CanvasStageView @JvmOverloads constructor(
         if (vectorUndoStack.size >= 40) vectorUndoStack.removeFirst()
         vectorUndoStack.addLast(snapshot)
         vectorRedoStack.clear()
-        onDrawStrokeCountChanged?.invoke()
+        onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)
     }
     fun popVectorUndo(current: ProjectState): ProjectState? {
         val prev = vectorUndoStack.pollLast() ?: return null
         if (vectorRedoStack.size >= 40) vectorRedoStack.removeFirst()
         vectorRedoStack.addLast(current)
-        onDrawStrokeCountChanged?.invoke()
+        onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)
         return prev
     }
     fun popVectorRedo(current: ProjectState): ProjectState? {
         val next = vectorRedoStack.pollLast() ?: return null
         if (vectorUndoStack.size >= 40) vectorUndoStack.removeFirst()
         vectorUndoStack.addLast(current)
-        onDrawStrokeCountChanged?.invoke()
+        onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)
         return next
     }
     fun clearVectorHistory() {
@@ -1001,7 +1001,7 @@ class CanvasStageView @JvmOverloads constructor(
         if (vectorUndoStack.isEmpty() && vectorRedoStack.isEmpty()) return
         vectorUndoStack.clear()
         vectorRedoStack.clear()
-        onDrawStrokeCountChanged?.invoke()
+        onDrawStrokeCountChanged?.invoke(0)
     }
     fun undoPendingStroke() = undoPendingStrokeImpl()
     fun redoPendingStroke() = redoPendingStrokeImpl()

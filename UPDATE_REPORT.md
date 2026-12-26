@@ -1,3 +1,12 @@
+## Round 67 (v22) — Fixed `onDrawStrokeCountChanged` Compile Errors in `CanvasStageView.kt`
+- Fixed all 4 `:app:compileDebugKotlin` errors (`No value passed for parameter 'p1'`) in `app/src/main/java/com/tzerone/tzphotoedit/view/CanvasStageView.kt` (lines 983, 989, 996, 1004) where `onDrawStrokeCountChanged` (`((Int) -> Unit)?`) was called with no arguments:
+  - `pushVectorHistorySnapshot(...)`: `onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)`
+  - `popVectorUndo(...)`: `onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)`
+  - `popVectorRedo(...)`: `onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)`
+  - `clearVectorHistory()`: `onDrawStrokeCountChanged?.invoke(0)`
+- Verified across the entire codebase: `321` Kotlin/Java files (0 bracket/string balance errors), `271` XML files (0 parse errors), `0` missing drawables, and `0` remaining `onDrawStrokeCountChanged?.invoke()` zero-arg calls.
+- Verified `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
 ## Round 66 (v21) — Dedicated Shape Mirror Tool Icon
 - Created `app/src/main/res/drawable/ic_shape_mirror.xml` from `mirror_final_solid.svg` (24dp VectorDrawable, `#555555`, twin mirrored solid polygons + rounded vertical center axis).
 - Updated both `shape_mirror` entries in `BottomStripController.kt` to use `R.drawable.ic_shape_mirror` (keeping `ic_gcrop_mode_mirrored` intact for Gradient Crop).
