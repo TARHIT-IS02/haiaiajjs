@@ -1,3 +1,11 @@
+## Round 68 (v23) — Exact Reference Icons: Relight, 3D Shadow, Glow & Realistic Shadow
+- Replaced `app/src/main/res/drawable/ic_relight.xml` verbatim from the user's reference `ic_relight.xml` (24dp VectorDrawable).
+- Replaced `app/src/main/res/drawable/ic_3d_shadow.xml` verbatim from the user's reference `ic_3dshadow_.xml` (24dp VectorDrawable with `fillAlpha="0.42"` floating ground shadow).
+- Replaced `app/src/main/res/drawable/ic_glow.xml` verbatim from the user's reference `ic_glow.xml` (24dp VectorDrawable 4-point star + diagonal rays).
+- Replaced `app/src/main/res/drawable/ic_realistic_shadow.xml` verbatim from the user's reference `ic_realistic_shadow.xml` (24dp VectorDrawable sphere + specular highlight + `fillAlpha="0.4"` ground shadow).
+- Verified all 4 icons parse cleanly as mask-free Android VectorDrawables matching `AssetsAndDrawablesTest.kt` and all references in `BottomStripController.kt` and tool panels.
+- Preserved Round 67 `CanvasStageView.kt` compile fix (`onDrawStrokeCountChanged?.invoke(...)`). `versionCode = 1` and `versionName = "1.0.0"` remain unchanged.
+
 ## Round 67 (v22) — Fixed `onDrawStrokeCountChanged` Compile Errors in `CanvasStageView.kt`
 - Fixed all 4 `:app:compileDebugKotlin` errors (`No value passed for parameter 'p1'`) in `app/src/main/java/com/tzerone/tzphotoedit/view/CanvasStageView.kt` (lines 983, 989, 996, 1004) where `onDrawStrokeCountChanged` (`((Int) -> Unit)?`) was called with no arguments:
   - `pushVectorHistorySnapshot(...)`: `onDrawStrokeCountChanged?.invoke(vectorUndoStack.size)`
